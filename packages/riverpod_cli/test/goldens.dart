@@ -5,9 +5,12 @@ import 'package:codemod/codemod.dart';
 import 'package:codemod/test.dart';
 import 'package:dart_style/dart_style.dart';
 import 'package:path/path.dart' as p;
+import 'package:pub_semver/pub_semver.dart';
 import 'package:test/test.dart';
 
-final _formatter = DartFormatter();
+final _formatter = DartFormatter(
+  languageVersion: Version.parse('3.0.0'),
+);
 final _root = p.canonicalize('./fixtures');
 // Shared analysis context to speed up tests, (analyzer only has to analyze shared dependencies once)
 final _collection = AnalysisContextCollection(includedPaths: [_root]);

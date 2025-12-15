@@ -72,6 +72,51 @@ Long story short:
   }
   ```
 
+## Использование форка (Fork Usage)
+
+Этот репозиторий содержит ветку `version-3.0.0-dev.3` с фиксированными версиями пакетов:
+- `flutter_riverpod`: 3.0.0-dev.3
+- `riverpod_annotation`: 3.0.0-dev.3
+- `riverpod_generator`: 3.0.0-dev.11
+
+Для использования этого форка в вашем проекте, добавьте следующие зависимости в `pubspec.yaml`:
+
+```yaml
+dependencies:
+  flutter_riverpod: ^3.0.0-dev.3
+
+dev_dependencies:
+  riverpod_generator: ^3.0.0-dev.11
+  riverpod_annotation: ^3.0.0-dev.3
+
+dependency_overrides:
+  flutter_riverpod:
+    git:
+      url: https://github.com/AlexeyKatsuro/riverpod.git
+      ref: version-3.0.0-dev.3
+      path: packages/flutter_riverpod
+  riverpod_annotation:
+    git:
+      url: https://github.com/AlexeyKatsuro/riverpod.git
+      ref: version-3.0.0-dev.3
+      path: packages/riverpod_annotation
+  riverpod_generator:
+    git:
+      url: https://github.com/AlexeyKatsuro/riverpod.git
+      ref: version-3.0.0-dev.3
+      path: packages/riverpod_generator
+  riverpod:
+    git:
+      url: https://github.com/AlexeyKatsuro/riverpod.git
+      ref: version-3.0.0-dev.3
+      path: packages/riverpod
+```
+
+После добавления зависимостей выполните:
+```bash
+flutter pub get
+```
+
 ## Contributing
 
 Contributions are welcome!
