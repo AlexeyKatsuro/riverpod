@@ -10,8 +10,8 @@ funding:
   - https://github.com/sponsors/rrousselGit/
 
 environment:
-  sdk: ">=3.0.0+0.0-dev <4.0.0"
-  flutter: ">=3.0.0"
+  sdk: ">=3.7.0 <4.0.0"
+  flutter: ">=3.38.0"
 
 dependencies:
   collection: ^1.15.0
