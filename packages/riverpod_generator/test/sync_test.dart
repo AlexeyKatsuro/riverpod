@@ -199,7 +199,7 @@ void main() {
     final clazz = library.libraryElement.getClass('FamilyClassFamily')!;
     final method = clazz.getMethod('getProviderOverride')!;
 
-    expect(method.hasVisibleForOverriding, isTrue);
+    expect(method.metadata.hasVisibleForOverriding, isTrue);
   });
 
   test(

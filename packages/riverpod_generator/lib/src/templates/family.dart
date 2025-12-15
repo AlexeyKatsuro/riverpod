@@ -32,7 +32,7 @@ String anyGenericUsageDisplayString(TypeParameterList? typeParameterList) {
     return '';
   }
 
-  return '<${typeParameterList.typeParameters.map((e) => e.declaredElement?.bound?.toString() ?? 'Object?').join(', ')}>';
+  return '<${typeParameterList.typeParameters.map((e) => e.bound?.toString() ?? 'Object?').join(', ')}>';
 }
 
 class FamilyTemplate extends Template {

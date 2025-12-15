@@ -13,7 +13,6 @@ import 'templates/class_based_provider.dart';
 import 'templates/family.dart';
 import 'templates/functional_provider.dart';
 
-const riverpodTypeChecker = TypeChecker.fromRuntime(Riverpod);
 
 String providerDocFor(Element element) {
   return element.documentationComment == null
