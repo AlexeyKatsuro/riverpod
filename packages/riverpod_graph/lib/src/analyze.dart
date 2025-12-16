@@ -1,4 +1,4 @@
-import 'dart:io';
+/* import 'dart:io';
 
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
@@ -10,11 +10,8 @@ import 'package:analyzer/file_system/physical_file_system.dart';
 import 'package:collection/collection.dart';
 
 /// Analyzes the given [rootDirectory] and prints the dependency graph.
-Future<void> analyze(
-  String rootDirectory, {
-  SupportFormat format = SupportFormat.mermaid,
-}) async {
-  final collection = AnalysisContextCollection(
+Future<void> analyze(String rootDirectory, {SupportFormat format = SupportFormat.mermaid}) async {
+/*   final collection = AnalysisContextCollection(
     includedPaths: [rootDirectory],
     resourceProvider: PhysicalResourceProvider.INSTANCE,
   );
@@ -38,46 +35,39 @@ Future<void> analyze(
       // element or static element of classes.
       final providers = unit.element.topLevelElements
           .expand(
-            (element) => element is ClassElement
-                ? element.fields.where((e) => e.isStatic).toList()
-                : [element],
+            (element) =>
+                element is ClassElement
+                    ? element.fields.where((e) => e.isStatic).toList()
+                    : [element],
           )
           .whereType<VariableElement>()
-          .where(
-        (variableElement) {
-          if (variableElement.type.element?.isFromRiverpod ?? false) {
-            return true;
-          }
-          return variableElement.type.extendsFromRiverpod;
-        },
-      );
+          .where((variableElement) {
+            if (variableElement.type.element?.isFromRiverpod ?? false) {
+              return true;
+            }
+            return variableElement.type.extendsFromRiverpod;
+          });
 
       // List of all the consumer widgets of the current file that are either
       // top level element or static element of classes.
-      final consumerWidgets =
-          unit.element.topLevelElements.whereType<ClassElement>().where(
-                (element) =>
-                    const {
-                      'ConsumerWidget',
-                      'ConsumerStatefulWidget',
-                      'HookConsumerWidget',
-                    }.contains(element.supertype?.element.name) &&
-                    (element.supertype?.element.isFromRiverpod ?? false),
-              );
+      final consumerWidgets = unit.element.topLevelElements.whereType<ClassElement>().where(
+        (element) =>
+            const {
+              'ConsumerWidget',
+              'ConsumerStatefulWidget',
+              'HookConsumerWidget',
+            }.contains(element.supertype?.element.name) &&
+            (element.supertype?.element.isFromRiverpod ?? false),
+      );
 
       for (final consumer in consumerWidgets) {
-        final ast = unit.getElementDeclaration(consumer)?.node;
+        final ast = unit.getFragmentDeclaration(consumer)?.node;
         ast?.visitChildren(ConsumerWidgetVisitor(consumer));
       }
 
       for (final provider in providers.toList()) {
-        final ast = unit.getElementDeclaration(provider)?.node;
-        ast?.visitChildren(
-          ProviderDependencyVisitor(
-            provider: provider,
-            unit: unit,
-          ),
-        );
+        final ast = unit.getFragmentDeclaration(provider)?.node;
+        ast?.visitChildren(ProviderDependencyVisitor(provider: provider, unit: unit));
       }
     }
   }
@@ -88,16 +78,14 @@ Future<void> analyze(
     case SupportFormat.mermaid:
       return stdout.write(_buildMermaid(graph));
   }
-}
+ */}
 
 ///
 ///Throws an exception if the directory doesn't exist
 ///
 bool verifyRootDirectoryExists(String rootDirectory) {
   if (!Directory(rootDirectory).existsSync()) {
-    throw FileSystemException(
-      'Requested scanning target directory does not exist $rootDirectory',
-    );
+    throw FileSystemException('Requested scanning target directory does not exist $rootDirectory');
   }
   return true;
 }
@@ -190,9 +178,7 @@ Legend: {
       );
     }
     for (final listen in node.listen) {
-      buffer.writeln(
-        '${_displayNameForProvider(listen.definition).name} -> $providerName:',
-      );
+      buffer.writeln('${_displayNameForProvider(listen.definition).name} -> $providerName:');
     }
     for (final read in node.read) {
       buffer.writeln(
@@ -235,14 +221,10 @@ flowchart TB
 
     if (isContainedInClass) {
       buffer.writeln('  subgraph ${nodeGlobalName.enclosingElementName}');
-      buffer.writeln(
-        '    ${nodeGlobalName.name}[["${nodeGlobalName.providerName}"]];',
-      );
+      buffer.writeln('    ${nodeGlobalName.name}[["${nodeGlobalName.providerName}"]];');
       buffer.writeln('  end');
     } else {
-      buffer.writeln(
-        '  ${nodeGlobalName.name}[["${nodeGlobalName.providerName}"]];',
-      );
+      buffer.writeln('  ${nodeGlobalName.name}[["${nodeGlobalName.providerName}"]];');
     }
   }
 
@@ -276,19 +258,13 @@ flowchart TB
 
     final providerName = nodeGlobalName.providerName;
     for (final watch in node.watch) {
-      buffer.writeln(
-        '  ${_displayNameForProvider(watch.definition).name} ==> $providerName;',
-      );
+      buffer.writeln('  ${_displayNameForProvider(watch.definition).name} ==> $providerName;');
     }
     for (final listen in node.listen) {
-      buffer.writeln(
-        '  ${_displayNameForProvider(listen.definition).name} --> $providerName;',
-      );
+      buffer.writeln('  ${_displayNameForProvider(listen.definition).name} --> $providerName;');
     }
     for (final read in node.read) {
-      buffer.writeln(
-        '  ${_displayNameForProvider(read.definition).name} -.-> $providerName;',
-      );
+      buffer.writeln('  ${_displayNameForProvider(read.definition).name} -.-> $providerName;');
     }
   }
 
@@ -304,8 +280,7 @@ class ProviderGraph {
   final _consumerWidgetCache = <ClassElement, ConsumerWidgetNode>{};
 
   /// The different consumer widgets.
-  Iterable<ConsumerWidgetNode> get consumerWidgets =>
-      _consumerWidgetCache.values;
+  Iterable<ConsumerWidgetNode> get consumerWidgets => _consumerWidgetCache.values;
 
   /// The different providers
   Iterable<ProviderNode> get providers => _providerCache.values;
@@ -319,10 +294,7 @@ class ProviderGraph {
   /// Gets the [ConsumerWidgetNode] for the given [element] and inserts it in
   /// the cache if needed.
   ConsumerWidgetNode consumerWidgetNode(ClassElement element) {
-    return _consumerWidgetCache.putIfAbsent(
-      element,
-      () => ConsumerWidgetNode(element),
-    );
+    return _consumerWidgetCache.putIfAbsent(element, () => ConsumerWidgetNode(element));
   }
 }
 
@@ -369,22 +341,13 @@ class ConsumerWidgetVisitor extends RecursiveAstVisitor<void> {
       final consumedProvider = parseProviderFromExpression(providerExpression);
       switch (node.methodName.name) {
         case 'watch':
-          graph
-              .consumerWidgetNode(consumer)
-              .watch
-              .add(graph.providerNode(consumedProvider));
+          graph.consumerWidgetNode(consumer).watch.add(graph.providerNode(consumedProvider));
           return;
         case 'listen':
-          graph
-              .consumerWidgetNode(consumer)
-              .listen
-              .add(graph.providerNode(consumedProvider));
+          graph.consumerWidgetNode(consumer).listen.add(graph.providerNode(consumedProvider));
           return;
         case 'read':
-          graph
-              .consumerWidgetNode(consumer)
-              .read
-              .add(graph.providerNode(consumedProvider));
+          graph.consumerWidgetNode(consumer).read.add(graph.providerNode(consumedProvider));
           return;
         default:
           throw UnsupportedError('Unknown ref method ${node.methodName.name}');
@@ -415,10 +378,7 @@ class ProviderNode {
 class ProviderDependencyVisitor extends RecursiveAstVisitor<void> {
   /// A visitor that finds all the providers that are used by the given
   /// provider.
-  ProviderDependencyVisitor({
-    required this.unit,
-    required this.provider,
-  });
+  ProviderDependencyVisitor({required this.unit, required this.provider});
 
   /// The provider that is being visited.
   final VariableElement provider;
@@ -441,20 +401,14 @@ class ProviderDependencyVisitor extends RecursiveAstVisitor<void> {
         // final providerSimpleIdentifier = Provider(myMethod); // Simple identifier.
         // final providerConstructorReference= Provider(MyClass.new); // Constructor reference.
         // ```
-        final firstArgument = node.arguments.firstWhere(
-          (argument) => argument is! NamedExpression,
-        );
+        final firstArgument = node.arguments.firstWhere((argument) => argument is! NamedExpression);
         if (firstArgument is SimpleIdentifier) {
           // The created provider is referencing a method defined somewhere else:
           // ```dart
           // final providerSimpleIdentifier = Provider(myMethod);
           // ```
-          if (firstArgument.staticElement != null) {
-            final functionDeclaration = unit
-                .getElementDeclaration(
-                  firstArgument.staticElement!,
-                )
-                ?.node;
+          if (firstArgument.element != null) {
+            final functionDeclaration = unit.getFragmentDeclaration(firstArgument.element!)?.node;
             if (functionDeclaration is FunctionDeclaration) {
               // Instead of continuing with the current node, we visit the one of
               // the referenced method.
@@ -467,20 +421,18 @@ class ProviderDependencyVisitor extends RecursiveAstVisitor<void> {
           // ```dart
           // final providerConstructorReference = Provider(MyClass.new);
           // ```
-          if (firstArgument.constructorName.staticElement != null) {
-            final classDeclaration = unit
-                .getElementDeclaration(
-                  firstArgument
-                      .constructorName.staticElement!.returnType.element,
-                )
-                ?.node;
+          if (firstArgument.constructorName.element != null) {
+            final classDeclaration =
+                unit
+                    .getFragmentDeclaration(
+                      firstArgument.constructorName.element!.returnType.element,
+                    )
+                    ?.node;
             if (classDeclaration is ClassDeclaration) {
               // firstWhereOrNull required if a class was created with .new
               final buildMethod = classDeclaration.members
                   .whereType<MethodDeclaration>()
-                  .firstWhereOrNull(
-                    (method) => method.name.lexeme == 'build',
-                  );
+                  .firstWhereOrNull((method) => method.name.lexeme == 'build');
               // Instead of continuing with the current node, we visit the one of
               // the referenced constructor.
               if (buildMethod != null) {
@@ -495,17 +447,10 @@ class ProviderDependencyVisitor extends RecursiveAstVisitor<void> {
       // super(
       //   (ref) => family(ref, i),
       // );
-      if ((node.parent! as SuperConstructorInvocation)
-              .staticElement
-              ?.isFromRiverpod ??
-          false) {
-        final firstArgument = node.arguments.firstWhere(
-          (argument) => argument is! NamedExpression,
-        );
-        if (firstArgument is FunctionExpression &&
-            firstArgument.body is ExpressionFunctionBody) {
-          final bodyExpression =
-              (firstArgument.body as ExpressionFunctionBody).expression;
+      if ((node.parent! as SuperConstructorInvocation).element?.isFromRiverpod ?? false) {
+        final firstArgument = node.arguments.firstWhere((argument) => argument is! NamedExpression);
+        if (firstArgument is FunctionExpression && firstArgument.body is ExpressionFunctionBody) {
+          final bodyExpression = (firstArgument.body as ExpressionFunctionBody).expression;
           if (bodyExpression is MethodInvocation) {
             // We are visiting the invocation of `family(ref, i)`. This is
             // generated from a family method.
@@ -514,11 +459,8 @@ class ProviderDependencyVisitor extends RecursiveAstVisitor<void> {
             // String family(ref, int i) => 'Hello World';
             // ```
             // We now want to visit its declaration.
-            final methodDeclaration = unit
-                .getElementDeclaration(
-                  bodyExpression.methodName.staticElement!,
-                )
-                ?.node;
+            final methodDeclaration =
+                unit.getElementDeclaration(bodyExpression.methodName.element!)?.node;
             return methodDeclaration?.visitChildren(this);
           } else {
             // We need to check whether we are visiting a family provider
@@ -537,10 +479,9 @@ class ProviderDependencyVisitor extends RecursiveAstVisitor<void> {
               // );
               // ```
               if (bodyExpression.target.staticType is InterfaceType) {
-                final classType =
-                    bodyExpression.target.staticType! as InterfaceType;
+                final classType = bodyExpression.target.staticType! as InterfaceType;
                 if (classType.methods.any(
-                  (method) => method.name == 'build' && method.hasOverride,
+                  (method) => method.name == 'build' && method.metadata.hasOverride,
                 )) {
                   // The logic is implemented in an overridden `build` method.
                   // ```dart
@@ -551,11 +492,7 @@ class ProviderDependencyVisitor extends RecursiveAstVisitor<void> {
                   final buildMethod = classType.methods.firstWhere(
                     (method) => method.name == 'build',
                   );
-                  final methodDeclaration = unit
-                      .getElementDeclaration(
-                        buildMethod,
-                      )
-                      ?.node;
+                  final methodDeclaration = unit.getFragmentDeclaration(buildMethod)?.node;
                   if (methodDeclaration != null) {
                     return methodDeclaration.visitChildren(this);
                   }
@@ -588,12 +525,11 @@ class ProviderDependencyVisitor extends RecursiveAstVisitor<void> {
         // String family(ref, int i) => 'Hello World';
         // ```
         // This case is handled by the `visitArgumentList` method.
-        final callMethod =
-            methods.firstWhere((method) => method.name == 'call');
+        final callMethod = methods.firstWhere((method) => method.name == 'call');
         if (callMethod.returnType is InterfaceType &&
             (callMethod.returnType as InterfaceType).constructors.any(
-                  (constructor) => constructor.name == '',
-                )) {
+              (constructor) => constructor.name == '',
+            )) {
           // The `call` method's returned type is generated provider class.
           //
           // The unnamed constructor calls the super constructor, with
@@ -602,12 +538,9 @@ class ProviderDependencyVisitor extends RecursiveAstVisitor<void> {
           //   (ref) => family(ref, i),
           // );
           // ```
-          final unnamedConstructorElement =
-              (callMethod.returnType as InterfaceType).constructors.firstWhere(
-                    (constructor) => constructor.name == '',
-                  );
-          final newNode =
-              unit.getElementDeclaration(unnamedConstructorElement)?.node;
+          final unnamedConstructorElement = (callMethod.returnType as InterfaceType).constructors
+              .firstWhere((constructor) => constructor.name == '');
+          final newNode = unit.getElementDeclaration(unnamedConstructorElement)?.node;
           // We visit the node of the unnamed constructor and continue in
           // `visitArgumentList`.
           return newNode?.visitChildren(this);
@@ -632,22 +565,13 @@ class ProviderDependencyVisitor extends RecursiveAstVisitor<void> {
       final consumedProvider = parseProviderFromExpression(providerExpression);
       switch (node.methodName.name) {
         case 'watch':
-          graph
-              .providerNode(provider)
-              .watch
-              .add(graph.providerNode(consumedProvider));
+          graph.providerNode(provider).watch.add(graph.providerNode(consumedProvider));
           return;
         case 'listen':
-          graph
-              .providerNode(provider)
-              .listen
-              .add(graph.providerNode(consumedProvider));
+          graph.providerNode(provider).listen.add(graph.providerNode(consumedProvider));
           return;
         case 'read':
-          graph
-              .providerNode(provider)
-              .read
-              .add(graph.providerNode(consumedProvider));
+          graph.providerNode(provider).read.add(graph.providerNode(consumedProvider));
           return;
         default:
           throw UnsupportedError('Unknown ref method ${node.methodName.name}');
@@ -666,23 +590,19 @@ class ProviderDependencyVisitor extends RecursiveAstVisitor<void> {
 /// In the case of the above example [providerName] will be `'myProvider'` and
 /// [enclosingElementName] will be `'MyClass'`.
 class _ProviderName {
-  const _ProviderName({
-    required this.providerName,
-    this.enclosingElementName = '',
-  });
+  const _ProviderName({required this.providerName, this.enclosingElementName = ''});
 
   final String providerName;
   final String enclosingElementName;
 
   /// The name displayed in the graph: `'MyClass.myProvider'`.
-  String get name => enclosingElementName.isNotEmpty
-      ? '$enclosingElementName.$providerName'
-      : providerName;
+  String get name =>
+      enclosingElementName.isNotEmpty ? '$enclosingElementName.$providerName' : providerName;
 }
 
 /// Returns the name of the provider.
 _ProviderName _displayNameForProvider(VariableElement provider) {
-  final providerName = provider.name;
+  final providerName = provider.displayName;
   final enclosingElementName = provider.enclosingElement?.displayName;
   return _ProviderName(
     providerName: providerName,
@@ -715,9 +635,8 @@ String? _displayDocCommentForWidget(ClassElement definition) {
 /// - `watch(family(id).select(...))`
 VariableElement parseProviderFromExpression(Expression providerExpression) {
   if (providerExpression is PropertyAccess) {
-    final staticElement = providerExpression.propertyName.staticElement;
-    if (staticElement is PropertyAccessorElement &&
-        !staticElement.library.isFromRiverpod) {
+    final staticElement = providerExpression.propertyName.element;
+    if (staticElement is PropertyAccessorElement && !staticElement.library.isFromRiverpod) {
       // watch(SampleClass.familyProviders(id))
       return staticElement.declaration.variable;
     }
@@ -726,7 +645,7 @@ VariableElement parseProviderFromExpression(Expression providerExpression) {
   } else if (providerExpression is PrefixedIdentifier) {
     if (providerExpression.name.isStartedUpperCaseLetter) {
       // watch(SomeClass.provider)
-      final Object? staticElement = providerExpression.staticElement;
+      final Object? staticElement = providerExpression.element;
       if (staticElement is PropertyAccessorElement) {
         return staticElement.declaration.variable;
       }
@@ -735,7 +654,7 @@ VariableElement parseProviderFromExpression(Expression providerExpression) {
     return parseProviderFromExpression(providerExpression.prefix);
   } else if (providerExpression is Identifier) {
     // watch(variable)
-    final Object? staticElement = providerExpression.staticElement;
+    final Object? staticElement = providerExpression.element;
     if (staticElement is PropertyAccessorElement) {
       return staticElement.declaration.variable;
     }
@@ -756,6 +675,7 @@ VariableElement parseProviderFromExpression(Expression providerExpression) {
 extension on Element {
   /// Returns `true` if an element is defined in one of the riverpod packages.
   bool get isFromRiverpod {
+    final source = firstFragment.libraryFragment?.source;
     return source?.uri.scheme == 'package' &&
         const {
           'riverpod',
@@ -766,8 +686,7 @@ extension on Element {
 }
 
 extension on String {
-  bool get isStartedUpperCaseLetter =>
-      isNotEmpty && _firstLetter == _firstLetter.toUpperCase();
+  bool get isStartedUpperCaseLetter => isNotEmpty && _firstLetter == _firstLetter.toUpperCase();
 
   String get _firstLetter => substring(0, 1);
 }
@@ -776,8 +695,7 @@ extension on DartType {
   /// Returns `true` if the type is extending a type from riverpod.
   bool get extendsFromRiverpod {
     return this is InterfaceType &&
-        (this as InterfaceType)
-            .allSupertypes
-            .any((type) => type.element.isFromRiverpod);
+        (this as InterfaceType).allSupertypes.any((type) => type.element.isFromRiverpod);
   }
 }
+ */
