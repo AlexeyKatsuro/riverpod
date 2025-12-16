@@ -210,11 +210,11 @@ class LegacyProviderDeclarationElement implements ProviderDeclarationElement {
 
         providerType = LegacyProviderType._parse(element.type);
       } else if (familyType.isAssignableFromType(element.type)) {
-        final callFn = (element.type as InterfaceType).lookUpMethod2(
+        final callFn = (element.type as InterfaceType).lookUpMethod(
           'call',
           element.library!,
         )!;
-        final parameter = callFn.parameters.single;
+        final parameter = callFn.formalParameters.single;
 
         isAutoDispose = !alwaysAliveProviderListenableType
             .isAssignableFromType(callFn.returnType);
@@ -226,7 +226,7 @@ class LegacyProviderDeclarationElement implements ProviderDeclarationElement {
       }
 
       return LegacyProviderDeclarationElement._(
-        name: element.name,
+        name: element.displayName,
         element: element,
         isAutoDispose: isAutoDispose,
         familyElement: familyElement,
@@ -305,7 +305,7 @@ class ClassBasedProviderDeclarationElement
       }
 
       return ClassBasedProviderDeclarationElement._(
-        name: element.name,
+        name: element.displayName,
         buildMethod: buildMethod,
         element: element,
         annotation: riverpodAnnotation,
@@ -317,7 +317,7 @@ class ClassBasedProviderDeclarationElement
 
   @override
   bool get isFamily {
-    return buildMethod.parameters.isNotEmpty ||
+    return buildMethod.formalParameters.isNotEmpty ||
         element.typeParameters.isNotEmpty;
   }
 
@@ -351,7 +351,7 @@ class FunctionalProviderDeclarationElement
       if (riverpodAnnotation == null) return null;
 
       return FunctionalProviderDeclarationElement._(
-        name: element.name,
+        name: element.displayName,
         annotation: riverpodAnnotation,
         element: element,
       );
@@ -365,7 +365,7 @@ class FunctionalProviderDeclarationElement
 
   @override
   bool get isFamily {
-    return element.parameters.length > 1 || element.typeParameters.isNotEmpty;
+    return element.formalParameters.length > 1 || element.typeParameters.isNotEmpty;
   }
 
   @override

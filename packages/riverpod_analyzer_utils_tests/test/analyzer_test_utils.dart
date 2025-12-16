@@ -697,11 +697,4 @@ extension TakeList<T extends ProviderDeclaration> on List<T> {
   }
 }
 
-extension LibraryElementX on LibraryElement {
-  Element findElementWithName(String name) {
-    return topLevelElements.singleWhere(
-      (element) => !element.isSynthetic && element.name == name,
-      orElse: () => throw StateError('No element found with name "$name"'),
-    );
-  }
-}
+
